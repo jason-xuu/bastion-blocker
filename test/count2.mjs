@@ -1,0 +1,16 @@
+import { EXT } from "./ext.mjs";
+import { createRequire } from "node:module";
+const puppeteer = createRequire(import.meta.url)("puppeteer");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const b = await puppeteer.launch({ headless: true, enableExtensions: [EXT] });
+const swT = await b.waitForTarget(t => t.type() === "service_worker" && t.url().endsWith("bg.js"));
+const sw = await swT.worker();
+await sleep(3000);
+console.log("enabled", JSON.stringify(await sw.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets())));
+const p = await b.newPage();
+await p.goto("https://example.com");
+console.log("fetch gpt:", await p.evaluate(() => fetch("https://securepubads.g.doubleclick.net/tag/js/gpt.js", { mode: "no-cors" }).then(() => "LOADED", e => "BLOCKED " + e.message)));
+await sleep(1500);
+const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ url: "https://example.com/*" }))[0]?.id);
+console.log("matched", JSON.stringify(await sw.evaluate(t => chrome.declarativeNetRequest.getMatchedRules({ tabId: t }).catch(e => e.message), tabId)).slice(0, 300), "badge", await sw.evaluate(t => chrome.action.getBadgeText({ tabId: t }), tabId), "stats", JSON.stringify(await sw.evaluate(() => chrome.storage.local.get("stats"))));
+await b.close();

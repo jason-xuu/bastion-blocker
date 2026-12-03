@@ -1,0 +1,15 @@
+import { EXT } from "./ext.mjs";
+import { createRequire } from "node:module";
+const puppeteer = createRequire(import.meta.url)("puppeteer");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const b = await puppeteer.launch({ headless: true, enableExtensions: [EXT] });
+const swT = await b.waitForTarget(t => t.type() === "service_worker" && t.url().endsWith("bg.js"));
+const sw = await swT.worker(); const id = new URL(swT.url()).host;
+await sleep(3000);
+const p = await b.newPage(); await p.setUserAgent((await b.userAgent()).replace("HeadlessChrome", "Chrome"));
+let blocked = 0; p.on("requestfailed", r => /BLOCKED_BY_CLIENT/.test(r.failure()?.errorText) && blocked++);
+await p.goto("https://www.forbes.com", { waitUntil: "load" }).catch(() => {}); await sleep(4000);
+const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ url: "https://www.forbes.com/*" }))[0]?.id);
+const ctl = await b.newPage(); await ctl.goto(`chrome-extension://${id}/options.html`);
+console.log("cdp-blocked", blocked, "tabInfo", JSON.stringify(await ctl.evaluate(t => chrome.runtime.sendMessage({ tabInfo: t }), tabId)), "badge", await sw.evaluate(t => chrome.action.getBadgeText({ tabId: t }), tabId), "stats", JSON.stringify(await ctl.evaluate(() => chrome.storage.local.get("stats"))), "debugAPI", await sw.evaluate(() => !!chrome.declarativeNetRequest.onRuleMatchedDebug));
+await b.close();

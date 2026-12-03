@@ -1,0 +1,19 @@
+{
+  "name": "bastion-blocker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lists": "cd build && bash fetch-lists.sh",
+    "build": "cd build && node build.mjs",
+    "test": "node test/filters.test.mjs && node test/risk.test.mjs && node test/run.mjs && node test/ui.mjs && node test/restart.mjs",
+    "test:raw": "node test/run.mjs --raw",
+    "test:sites": "node test/sweep.mjs",
+    "test:live": "EXT=ext node test/live.mjs",
+    "test:yt": "node test/ytclick.mjs"
+  },
+  "devDependencies": {
+    "@eyeo/abp2dnr": "1.3.3",
+    "puppeteer": "25.16.0"
+  }
+}

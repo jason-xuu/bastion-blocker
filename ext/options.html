@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bastion settings</title><link rel="stylesheet" href="ui.css">
+<style>
+body{font-size:14px}
+main{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:22px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h1 img{width:26px}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:36px 0 8px;font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.row+.row{border-top:1px solid var(--line)}
+.row .t{flex:1;min-width:0}
+.row .t small{display:block;color:var(--mut);font-size:12px}
+.n{font-variant-numeric:tabular-nums;color:var(--mut);font-size:12px}
+textarea{width:100%;min-height:180px;border:0;border-radius:10px 10px 0 0;padding:12px 16px;background:transparent;color:var(--fg);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+textarea:focus{outline:none}
+.bar{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;margin:4px 4px 0 0;font-size:12px}
+.chip button{border:0;background:none;color:var(--mut);padding:0 4px}
+.chips{padding:10px 14px 14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr)}
+.stats div{padding:14px 16px}.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+#welcome{display:none;border-color:var(--acc)}
+.warn{color:var(--acc)}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(3){border-left:0}}
+</style></head><body><main>
+<h1><img src="icons/128.png" alt="">Bastion</h1>
+<div class="mut">Ad, tracker, malware and popup blocking in one extension. Nothing leaves your browser.</div>
+
+<h2 id="w-h" hidden>Finish setup</h2>
+<section id="welcome"><div class="row"><div class="t">Remove the extensions Bastion replaces<small>Running several blockers at once makes pages slower and causes conflicts. Chrome asks you to confirm each removal.</small></div></div><div id="old"></div></section>
+
+<h2>Totals</h2>
+<section class="stats"><div><b id="s-req">0</b><span class="mut">requests blocked</span></div><div><b id="s-pop">0</b><span class="mut">popups</span></div><div><b id="s-red">0</b><span class="mut">redirects</span></div><div><b id="s-ov">0</b><span class="mut">overlays removed</span></div></section>
+
+<h2>Protection</h2>
+<section>
+ <label class="row"><span class="t">Popup, popunder &amp; redirect guard<small>Stops windows and tab hijacks opened by ad scripts and invisible overlays while letting real links open.</small></span><input type="checkbox" class="sw" data-k="popups"></label>
+ <label class="row"><span class="t">Hide ad elements<small>Cosmetic filtering: removes ad slots and leftover boxes.</small></span><input type="checkbox" class="sw" data-k="cosmetic"></label>
+ <label class="row"><span class="t">YouTube ads<small>Strips ads from the player and skips any that get through.</small></span><input type="checkbox" class="sw" data-k="youtube"></label>
+</section>
+
+<h2>Filter lists</h2>
+<section id="lists"></section>
+
+<h2>My filters</h2>
+<section><textarea id="uf" spellcheck="false" placeholder="! One filter per line, Adblock Plus syntax
+||ads.example.com^
+@@||cdn.example.com^$script
+example.com##.sidebar-promo
+##.newsletter-popup"></textarea><div class="bar"><button class="btn" id="save">Save filters</button><span id="uf-msg" class="mut"></span></div></section>
+
+<h2>Paused sites</h2>
+<section><div class="chips" id="paused"></div></section>
+
+<h2>Sites allowed to open popups</h2>
+<section><div class="chips" id="popupAllow"></div></section>
+
+<h2>Learned threats</h2>
+<section><p class="mut" style="margin:0;padding:10px 16px">Ad redirect hosts and ad scripts Bastion caught in the act. They are blocked everywhere from then on. Remove one if a site you trust stopped working.</p><div class="chips" id="learned"></div><div class="bar"><button class="btn" id="learned-clear">Clear all</button></div></section>
+</main><script src="options.js" type="module"></script></body></html>

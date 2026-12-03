@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Bastion</title><link rel="stylesheet" href="ui.css">
+<style>
+body{width:300px}
+header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+header img{width:18px;height:18px}
+header b{font-size:14px}
+#host{margin-left:auto;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.main{display:flex;align-items:center;justify-content:space-between;padding:14px}
+.main strong{display:block;font-size:14px}
+#state{font-size:12px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nums div{padding:10px 14px}
+.nums div+div{border-left:1px solid var(--line)}
+.nums b{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.2}
+.nums span{font-size:11px}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.acts{display:flex;gap:8px;padding:0 14px 12px}
+.acts .btn{flex:1}
+footer{padding:8px 14px;border-top:1px solid var(--line);font-size:11px}
+body.off .nums,body.off .opt,body.off #pick{opacity:.4;pointer-events:none}
+</style></head><body>
+<header><img src="icons/32.png" alt=""><b>Bastion</b><span id="host" class="mut"></span></header>
+<div class="main"><div><strong>Protection</strong><span id="state" class="mut"></span></div><input type="checkbox" class="sw" id="on" aria-label="Protection on this site"></div>
+<div class="nums"><div><b id="n-req">0</b><span class="mut">requests</span></div><div><b id="n-pop">0</b><span class="mut">popups</span></div><div><b id="n-ov">0</b><span class="mut">overlays</span></div></div>
+<label class="opt"><span>Allow popups on this site</span><input type="checkbox" class="sw" id="pop"></label>
+<div class="acts"><button class="btn" id="pick">Block element</button><button class="btn" id="opts">Settings</button></div>
+<footer class="mut" id="life"></footer>
+<script src="popup.js" type="module"></script>
+</body></html>
