@@ -1,25 +1,46 @@
-# Bastion: ad + popup blocker (replaces Poper Blocker and Adblock Plus)
+# Bastion
 
-Load `ext/` as an unpacked extension (chrome://extensions, turn on Developer mode, then Load unpacked).
+I don't want to pay for a bunch of sports subscriptions, so I watch games on stream sites. The problem is those sites are covered in ads. You click play and a new tab opens, or your whole tab gets sent to some random .qpon site, or there's an invisible box over the player that eats your clicks.
+
+I tried Adblock Plus and Poper Blocker and stuff still got through. The ad domains on those sites change too fast for the filter lists, and neither one did much about redirects or tab-unders.
+
+So I made my own. I've been using it for a while now and it works pretty well, so I'm making it public for anyone who wants it.
+
+## How to install
+
+It's not on the Chrome Web Store, so you have to load it yourself:
+
+1. Download the repo (Code > Download ZIP) and unzip it
+2. Go to chrome://extensions and turn on Developer mode in the top right
+3. Click Load unpacked and pick the ext folder
 
 ## What it does
-- **Network blocking (DNR):** about 215k rules from EasyList, EasyPrivacy, uBlock filters/badware/privacy/unbreak, Peter Lowe and URLhaus. Cookie and annoyance lists are optional.
-- **Element hiding:** about 13.7k generic and 8.7k site-specific selectors, plus your own filters and the element picker.
-- **Popup / redirect guard** (`ext/main.js`, runs in the page before any site script, in every frame):
-  - Blocks `window.open`, synthetic anchor clicks, form posts and `document.open` popups when the gesture's `currentTarget` is window, document or body (an ad hijacking every click), when they come from an invisible overlay, or when they fire from timers.
-  - Blocks tab-unders and click-hijack redirects through the Navigation API. This covers the case where a click lands inside a player iframe and an ad script in the parent notices through `blur`.
-  - Blocks forced redirects started by third-party scripts.
-  - Hides invisible click-jacking overlays before the click lands.
-  - If an ad cancels your link click to substitute its own popup, Bastion blocks the ad and opens the link you clicked.
-- **Safety net:** the background worker closes any new tab that reaches one of 2.7k known popup ad hosts.
-- **YouTube:** strips ad payloads from the player response and skips any ad that still plays.
 
-## Maintain
-    npm run lists && npm run build   # refresh filter lists, rebuild rulesets
-    npm test                         # parser unit test + 30-case popup suite + 13 feature flows
-    npm run test:raw                 # same suite, no extension: shows every attack case gets through Chrome's own blocker
-    npm run test:sites               # mainstream-site smoke test
-    npm run test:live -- <link-page-url> 5
+It blocks regular ads and trackers with about 215k rules from EasyList, EasyPrivacy, uBlock Origin's lists, Peter Lowe's list and URLhaus. It also hides ad elements on the page, and you can right-click anything to block it yourself.
 
-## Filter lists
-Network and cosmetic rules are compiled from EasyList and EasyPrivacy (eyeo, GPLv3 / CC BY-SA 3.0), uBlock Origin's lists (GPLv3), Peter Lowe's ad server list and URLhaus (abuse.ch). Run `npm run lists` to fetch the current versions.
+The popup blocking is the part I actually cared about. Most of these ad scripts listen for any click on the page and open a popup off of it. Bastion checks what you really clicked, so links and buttons still work, but a click that only hit the page, an invisible overlay or a timer doesn't open anything.
+
+It also blocks tab-unders and redirects, including the one where you click inside the video player and the page behind it sends your tab somewhere else. If an ad cancels your link to open its own popup, Bastion blocks the ad and opens your link. If something still drags your tab to a sketchy site, it sends you back to the page you were on and blocks that site from then on.
+
+On YouTube it strips the ads out of the player and skips any that still show up.
+
+When it blocks a popup you'll see a small message where you can open it anyway or allow popups on that site.
+
+## Dev stuff
+
+If you want to mess with the code:
+
+    npm install
+    npm run lists && npm run build   # grab fresh filter lists and rebuild the rules
+    npm test                         # unit tests + popup attack suite + UI flows + worker restart
+    npm run test:raw                 # same attack suite with no extension, to see how much gets through Chrome by itself
+    npm run test:sites               # make sure big normal sites don't break
+    npm run test:yt                  # live YouTube check
+
+If a site still gets popups through, open an issue with the link.
+
+## License
+
+GPL-3.0, so you can use it and change it however you want, but if you share your version it has to stay open source.
+
+The filter lists come from EasyList and EasyPrivacy (eyeo, GPLv3 / CC BY-SA 3.0), uBlock Origin (GPLv3), Peter Lowe's ad server list and URLhaus (abuse.ch). Thanks to everyone who maintains those.
